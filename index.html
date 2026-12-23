@@ -1335,14 +1335,54 @@
     const iconOn = document.getElementById('audio-icon-on');
     const iconOff = document.getElementById('audio-icon-off');
 
+    // iOS Safari/微信 WKWebView 音频会话声明：即使侧边静音键打开也允许播放网页音频
+    function configureAudioSession() {
+      try {
+        if ('audioSession' in navigator && navigator.audioSession) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (err) {
+        console.warn('[audio] 设置 iOS audioSession 失败:', err);
+      }
+    }
+    configureAudioSession();
+
     function ensureAudio() {
       if (!soundEnabled) return null;
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+      configureAudioSession();
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) {
+            console.error('[audio] 当前浏览器不支持 Web Audio API（找不到 AudioContext）');
+            return null;
+          }
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+          const resumePromise = audioCtx.resume();
+          if (resumePromise && typeof resumePromise.catch === 'function') {
+            resumePromise.catch((err) => console.warn('[audio] AudioContext.resume() 失败:', err));
+          }
+        }
+      } catch (err) {
+        console.error('[audio] 创建/恢复 AudioContext 失败:', err);
+        return null;
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
+    }
+
+    // 1 采样静音缓冲：唤醒 iOS 的音频通道（不产生任何声音）
+    function playSilentUnlockBuffer(ctx) {
+      try {
+        const buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch (err) {
+        console.warn('[audio] 播放静音解锁缓冲失败:', err);
+      }
     }
 
     function playBell(freq, dur = 0.6, vol = 0.045) {
@@ -1417,15 +1457,59 @@
       iconOff.style.display = soundEnabled && musicStarted ? 'none' : 'block';
     }
 
-    function unlockMusicOnGesture() {
-      if (!musicStarted && soundEnabled) {
+    // 在用户手势内强制 resume，并播放 1 采样静音缓冲唤醒 iOS 音频通道
+    function unlockAudioContext() {
+      return new Promise((resolve) => {
+        if (!soundEnabled) { resolve(null); return; }
+        const ctx = ensureAudio();
+        if (!ctx) {
+          console.error('[audio] AudioContext 创建失败，无法解锁音频');
+          resolve(null);
+          return;
+        }
+        let resumePromise;
+        try {
+          resumePromise = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+        } catch (err) {
+          console.error('[audio] AudioContext.resume() 抛出异常:', err);
+          resolve(null);
+          return;
+        }
+        playSilentUnlockBuffer(ctx);
+        Promise.resolve(resumePromise).then(() => {
+          resolve(ctx);
+        }).catch((err) => {
+          console.error('[audio] AudioContext.resume() 被拒绝:', err);
+          resolve(null);
+        });
+      });
+    }
+
+    function handleGestureAudioUnlock(e) {
+      // 音乐按钮由自身 click 处理器负责解锁并给反馈，避免同一次点击先自动开音乐又被按钮关掉
+      if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('#audio-toggle')) return;
+      configureAudioSession();
+      const needsUnlock = !audioCtx || audioCtx.state !== 'running';
+      if (needsUnlock) {
+        unlockAudioContext().then((ctx) => {
+          if (!ctx || !soundEnabled) return;
+          if (!musicStarted) {
+            musicStarted = true;
+            stepMusic();
+          }
+          updateAudioUI();
+        });
+      } else if (!musicStarted && soundEnabled) {
         musicStarted = true;
-        ensureAudio();
         stepMusic();
         updateAudioUI();
       }
     }
-    document.addEventListener('pointerdown', unlockMusicOnGesture, { once: true });
+
+    // 首次手势（触摸开始/结束、指针按下、点击）均尝试解锁，兼容不同 iOS 版本与微信 WKWebView
+    ['touchstart', 'touchend', 'pointerdown', 'click'].forEach((evtName) => {
+      document.addEventListener(evtName, handleGestureAudioUnlock, { passive: true });
+    });
 
     audioBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1433,8 +1517,23 @@
       clearTimeout(melodyTimer);
       if (soundEnabled) {
         musicStarted = true;
-        ensureAudio();
-        stepMusic();
+        // 点击开启音乐时：强制 resume + 立刻播放一声八音盒首音作为可听见的反馈
+        unlockAudioContext().then((ctx) => {
+          if (!soundEnabled) return;
+          if (!ctx) {
+            console.error('[audio] 音乐开关：AudioContext 无法创建或恢复，音乐无法播放');
+            updateAudioUI();
+            return;
+          }
+          try {
+            playBell(christmasMelody[0][0], 0.5, 0.06);
+          } catch (err) {
+            console.error('[audio] 音乐开关：播放测试音失败:', err);
+          }
+          clearTimeout(melodyTimer);
+          melodyTimer = setTimeout(stepMusic, 600);
+          updateAudioUI();
+        });
       }
       updateAudioUI();
     });
