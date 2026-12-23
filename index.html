@@ -1568,6 +1568,21 @@
     });
     window.addEventListener('pageshow', restoreAudioAfterForeground);
 
+    // 打开页面即尝试自动播放；若被浏览器自动播放策略拦截，首次任意触摸/点击会自动开始音乐
+    function tryAutoplayOnLoad() {
+      configureAudioSession();
+      unlockAudioContext().then((ctx) => {
+        if (!ctx || !soundEnabled) return;
+        if (!musicStarted) {
+          musicStarted = true;
+          stepMusic();
+        }
+        startSilentAudio();
+        updateAudioUI();
+      });
+    }
+    tryAutoplayOnLoad();
+
     audioBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       soundEnabled = !soundEnabled;
