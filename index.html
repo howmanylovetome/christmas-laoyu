@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <title>送给牢宇的三角洲圣诞空投 · 圣诞快乐</title>
+  <style>
+    :root {
+      --bg-deep: #071224;
+      --bg-mid: #0e203b;
+      --bg-panel: rgba(12, 27, 49, 0.86);
+      --gold: #f6c453;
+      --gold-light: #fde6a1;
+      --crimson: #ef4444;
+      --crimson-deep: #b91c1c;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --ink: #f8fafc;
+      --ink-soft: #94a3b8;
+      --border-gold: rgba(246, 196, 83, 0.38);
+      --shadow-hud: 0 22px 52px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(239, 68, 68, 0.14) 0%, rgba(239, 68, 68, 0) 48%),
+        radial-gradient(circle at 84% 16%, rgba(246, 196, 83, 0.16) 0%, rgba(246, 196, 83, 0) 48%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.15) 0%, rgba(7, 18, 36, 0) 58%),
+        linear-gradient(165deg, #060e1c 0%, #0d1f39 52%, #0a182e 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      touch-action: manipulation;
+    }
+
+    /* Subtle tactical radar grid overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #bg-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bg-canvas { z-index: 1; }
+    #fx-canvas { z-index: 55; }
+
+    /* Festive golden fairy lights draped across top edge */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: -4%;
+      right: -4%;
+      height: 1.5px;
+      background: rgba(246, 196, 83, 0.34);
+    }
+    .bulb {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 5px;
+      animation: twinkle 2.4s ease-in-out infinite alternate;
+    }
+    .bulb:nth-child(3n+1) { background: #f6c453; box-shadow: 0 0 10px 2px rgba(246, 196, 83, 0.65); animation-delay: 0.1s; }
+    .bulb:nth-child(3n+2) { background: #ef4444; box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.6); animation-delay: 0.8s; }
+    .bulb:nth-child(3n)   { background: #34d399; box-shadow: 0 0 10px 2px rgba(52, 211, 153, 0.58); animation-delay: 1.4s; }
+    @keyframes twinkle {
+      0% { opacity: 0.42; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* Top Tactical HUD Header */
+    .hud-header {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 10px) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 45;
+      pointer-events: none;
+    }
+    .hud-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(7, 18, 36, 0.82);
+      border: 1px solid var(--border-gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--gold-light);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 1.8s infinite;
+    }
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .stage-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(7, 18, 36, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .audio-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(7, 18, 36, 0.86);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .audio-btn:active { transform: scale(0.9); }
+    .audio-btn.playing svg { animation: spinSlow 6s linear infinite; }
+    .audio-btn.muted { color: var(--ink-soft); border-color: rgba(148, 163, 184, 0.35); }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Mobile-First Container */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+    }
+
+    .stage {
+      position: absolute;
+      inset: calc(env(safe-area-inset-top, 10px) + 58px) 14px calc(env(safe-area-inset-bottom, 12px) + 42px);
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-hud);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .stage.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .stage::before, .stage::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .stage::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 5px; }
+    .stage::after { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
+
+    .stage-title-wrap { text-align: center; width: 100%; }
+    .stage-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .stage-title {
+      font-size: clamp(19px, 5.2vw, 22px);
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .stage-sub {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Tactical Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.25s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-gold {
+      background: linear-gradient(135deg, #fde68a 0%, #f6c453 55%, #d9941e 100%);
+      color: #191103;
+      box-shadow: 0 8px 22px rgba(246, 196, 83, 0.35);
+    }
+    .btn-crimson {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 55%, #b91c1c 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.42);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--ink);
+    }
+    .btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    /* Bottom 8-Dot Progress Bar */
+    .progress-dots {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 7px;
+      z-index: 45;
+    }
+    .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      transition: all 0.28s ease;
+    }
+    .dot.active {
+      width: 22px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    /* Toast Banner */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 10px) + 62px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(12, 27, 49, 0.96);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---------- STAGE 1: Safe Breach ---------- */
+    .safe-visual {
+      width: 176px;
+      height: 118px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #safe-door {
+      transform-origin: 30px 60px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .safe-box-panel.unlocked #safe-door {
+      transform: perspective(480px) rotateY(-62deg);
+    }
+    .safe-loot-reveal {
+      opacity: 0;
+      transform: scale(0.35);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.4s ease 0.2s, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+    }
+    .safe-box-panel.unlocked .safe-loot-reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .safe-box-panel {
+      width: 100%;
+      background: linear-gradient(180deg, #0b1628 0%, #07101f 100%);
+      border: 2px solid #2b4061;
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.68);
+    }
+    .safe-box-panel.shake { animation: shake 0.35s ease; }
+    .safe-box-panel.unlocked {
+      border-color: var(--gold);
+      box-shadow: 0 0 26px rgba(246, 196, 83, 0.38), inset 0 0 18px rgba(246, 196, 83, 0.16);
+    }
+    .digit-slots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .digit-slot {
+      width: 42px;
+      height: 46px;
+      border-radius: 10px;
+      background: #081120;
+      border: 1.5px solid #334c70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.22s ease;
+    }
+    .digit-slot.active-slot { border-color: var(--gold); color: var(--gold); }
+    .digit-slot.filled {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.14);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+    }
+    .tuner-track {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      border-radius: 999px;
+      background: #050c17;
+      border: 1.5px solid #2d4363;
+      overflow: hidden;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .sweet-spot {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.22), rgba(246, 196, 83, 0.65), rgba(52, 211, 153, 0.22));
+      border-left: 2px solid var(--emerald);
+      border-right: 2px solid var(--emerald);
+    }
+    .needle {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 7px;
+      border-radius: 4px;
+      background: #ffffff;
+      box-shadow: 0 0 12px #ffffff, 0 0 18px var(--gold);
+      transform: translateX(-50%);
+      left: 10%;
+    }
+    .safe-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--gold-light);
+      min-height: 18px;
+    }
+
+    /* ---------- STAGE 2: Decorate Tactical Tree ---------- */
+    .tree-area {
+      position: relative;
+      width: 244px;
+      height: 248px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tree-halo {
+      position: absolute;
+      width: 214px;
+      height: 214px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 196, 83, 0.48) 0%, rgba(239, 68, 68, 0.14) 48%, transparent 72%);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .tree-area.lit .tree-halo { opacity: 1; transform: scale(1.12); }
+    .tree-ornament {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      opacity: 0;
+      transform: scale(0.2);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
+      z-index: 4;
+    }
+    .tree-ornament.hung { opacity: 1; transform: scale(1); }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(7, 18, 36, 0.85);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chip.done {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      pointer-events: none;
+    }
+
+    /* ---------- STAGE 3: Falling Loot Mini-Game ---------- */
+    .loot-arena {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+      max-height: 340px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.16), rgba(6, 12, 24, 0.94));
+      border: 1.5px dashed rgba(239, 68, 68, 0.48);
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .falling-item {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.24) 0%, transparent 72%);
+      z-index: 3;
+    }
+    .falling-item:active { transform: scale(1.2); }
+    .score-pop {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 0 10px rgba(239, 68, 68, 0.75);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatScore 0.9s ease-out forwards;
+      z-index: 10;
+    }
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.12); }
+    }
+    .loot-counter { font-size: 13.5px; font-weight: 800; color: var(--gold-light); }
+
+    /* ---------- STAGE 4: Red-Skin Vyron Snow Globe ---------- */
+    .globe-wrap {
+      position: relative;
+      width: 228px;
+      height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .globe-wrap.shake { animation: globeShake 0.55s ease; }
+    .globe-dome {
+      position: relative;
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, rgba(56, 189, 248, 0.26) 0%, rgba(12, 26, 48, 0.94) 65%, #070f1d 100%);
+      border: 3px solid rgba(255, 255, 255, 0.32);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.22), 0 14px 32px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #globe-snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .globe-base {
+      width: 148px;
+      height: 30px;
+      margin-top: -12px;
+      background: linear-gradient(180deg, #433219 0%, #1d1509 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px 10px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      z-index: 5;
+    }
+    .voice-bubble {
+      background: rgba(7, 18, 36, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #e0f2fe;
+      text-align: center;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* ---------- STAGE 5: 3D Operator Flip Cards (iOS/WeChat Hard Fix) ---------- */
+    .cards-grid {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin: 4px 0;
+    }
+    .card {
+      width: calc(33.33% - 7px);
+      min-width: 92px;
+      height: 132px;
+      perspective: 900px;
+      -webkit-perspective: 900px;
+      cursor: pointer;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+      transition: transform 0.58s cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+    .card.flipped .card-inner {
+      -webkit-transform: rotateY(180deg);
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .card-front {
+      background: linear-gradient(155deg, #162b4c 0%, #0a1426 100%);
+      border: 1.5px solid var(--border-gold);
+      z-index: 2;
+      opacity: 1;
+      visibility: visible;
+    }
+    .op-name { font-size: 13px; font-weight: 800; color: var(--ink); margin-top: 6px; }
+    .op-role { font-size: 9.5px; color: var(--gold-light); font-weight: 700; margin-top: 2px; }
+    .card-back {
+      background: linear-gradient(155deg, #5e1320 0%, #2a0810 100%);
+      border: 2px solid var(--crimson);
+      box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.45);
+      -webkit-transform: rotateY(180deg);
+      transform: rotateY(180deg);
+      z-index: 1;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .card-back-char {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 0 2px 14px rgba(246, 196, 83, 0.72);
+    }
+    /* Rock-solid iPhone WeChat WKWebView overlap prevention */
+    .card.flipped .card-front {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .card.flipped .card-back {
+      opacity: 1 !important;
+      visibility: visible !important;
+      z-index: 3 !important;
+    }
+
+    /* ---------- STAGE 6: Tactical Polaroids ---------- */
+    .polaroid-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .polaroid {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+    .polaroid:nth-child(1) { transform: rotate(-1deg); }
+    .polaroid:nth-child(2) { transform: rotate(1deg); }
+    .polaroid:nth-child(3) { transform: rotate(-0.7deg); }
+    .polaroid.open { transform: rotate(0deg) scale(1.015); }
+    .polaroid-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .polaroid-thumb {
+      width: 58px;
+      height: 44px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0f1e38;
+    }
+    .polaroid-meta { flex: 1; }
+    .polaroid-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #0f1e38;
+    }
+    .polaroid-tag {
+      font-size: 9.5px;
+      background: #0f1e38;
+      color: var(--gold);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .polaroid-note {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 5px;
+      line-height: 1.45;
+      display: none;
+    }
+    .polaroid.open .polaroid-note { display: block; }
+
+    /* ---------- STAGE 7: Black-Gold Scratch Card ---------- */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    .scratch-prize {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #211808 0%, #3e2d11 50%, #1a1206 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .scratch-prize h3 { color: var(--gold-light); font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+    .scratch-prize p { font-size: 12.5px; color: #fef3c7; line-height: 1.55; }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ---------- STAGE 8: Wax-Seal Letter & Flare ---------- */
+    .envelope-box {
+      width: 100%;
+      background: linear-gradient(160deg, #1b2f52 0%, #0c172a 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .wax-seal {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c 70%, #6e0f18 100%);
+      border: 2px solid var(--gold-light);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+      animation: sealPulse 2s ease-in-out infinite;
+    }
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .letter-paper {
+      width: 100%;
+      background: linear-gradient(180deg, #fffdf8 0%, #f4e8d0 100%);
+      color: #1e293b;
+      border-radius: 16px;
+      padding: 15px 15px;
+      font-size: 13px;
+      line-height: 1.68;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      max-height: 256px;
+      overflow-y: auto;
+    }
+    .letter-paper.open { display: block; }
+    .letter-paper h4 { color: #991b1b; font-size: 14.5px; margin-bottom: 6px; }
+    .letter-sign { text-align: right; font-weight: 800; color: #0f1e38; margin-top: 10px; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes globeShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-9deg); }
+      40% { transform: rotate(9deg); }
+      60% { transform: rotate(-6deg); }
+      80% { transform: rotate(6deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Golden Fairy Lights -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span>
+  </div>
+
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Top Tactical HUD -->
+  <header class="hud-header">
+    <div class="hud-badge">
+      <span class="hud-dot"></span>
+      <span>GTI · 牢宇圣诞特供</span>
+    </div>
+    <div class="hud-right">
+      <span id="stage-pill" class="stage-pill">01 / 08</span>
+      <button id="audio-toggle" class="audio-btn" type="button" aria-label="切换圣诞背景音乐">
+        <svg id="audio-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <svg id="audio-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="3" y1="3" x2="21" y2="21"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+
+    <!-- STAGE 1: 大保险 5 位密码对齐破译 -->
+    <section class="stage active" data-stage="1">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 01 / 08 · SAFE BREACH</div>
+        <h1 class="stage-title">大保险 5 位密码破译</h1>
+        <p class="stage-sub">指针扫过绿/金校准区时点击锁定，连开 5 位直取大红！</p>
+      </div>
+
+      <div id="safe-box" class="safe-box-panel">
+        <div class="safe-visual">
+          <svg viewBox="0 0 180 120" width="176" height="118" fill="none">
+            <rect x="24" y="10" width="132" height="100" rx="8" fill="#060d18" stroke="#f6c453" stroke-width="2"/>
+            <!-- Revealed loot icons inside safe -->
+            <g class="safe-loot-reveal">
+              <circle cx="68" cy="60" r="20" fill="rgba(56,189,248,0.22)"/>
+              <circle cx="68" cy="60" r="14" fill="#0e849e" stroke="#7dd3fc" stroke-width="1.5"/>
+              <circle cx="112" cy="60" r="20" fill="rgba(239,68,68,0.22)"/>
+              <polygon points="112,44 126,58 112,76 98,58" fill="#e2e8f0" stroke="#fff" stroke-width="1.5"/>
+            </g>
+            <!-- Armored swinging door -->
+            <g id="safe-door">
+              <rect x="30" y="16" width="120" height="88" rx="6" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <rect id="safe-led" x="114" y="26" width="26" height="6" rx="3" fill="#ef4444"/>
+              <circle cx="76" cy="60" r="19" fill="#0f172a" stroke="#f6c453" stroke-width="2.5"/>
+              <line x1="76" y1="41" x2="76" y2="79" stroke="#f6c453" stroke-width="2.5"/>
+              <line x1="57" y1="60" x2="95" y2="60" stroke="#f6c453" stroke-width="2.5"/>
+              <circle cx="76" cy="60" r="5" fill="#fde6a1"/>
+            </g>
+          </svg>
+        </div>
+
+        <div id="digit-slots" class="digit-slots">
+          <div class="digit-slot active-slot">?</div>
+          <div class="digit-slot">?</div>
+          <div class="digit-slot">?</div>
+          <div class="digit-slot">?</div>
+          <div class="digit-slot">?</div>
+        </div>
+        <div id="tuner-track" class="tuner-track">
+          <div id="sweet-spot" class="sweet-spot" style="left:36%;width:26%;"></div>
+          <div id="needle" class="needle"></div>
+        </div>
+        <div id="safe-status" class="safe-status">待锁定第 1 / 5 位密码</div>
+      </div>
+
+      <button id="lock-digit-btn" class="btn btn-gold" style="width:100%;">锁定当前密码位</button>
+      <button id="next-1" class="btn btn-crimson hidden" style="width:100%;">开启圣诞空投 →</button>
+    </section>
+
+    <!-- STAGE 2: 亲手点亮三角洲圣诞树 -->
+    <section class="stage" data-stage="2">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 02 / 08 · LOOT TREE</div>
+        <h2 class="stage-title">亲手点亮三角洲圣诞树</h2>
+        <p class="stage-sub">点击下方 5 个挂件，把三幻神和彩灯挂满树！</p>
+      </div>
+
+      <div id="tree-area" class="tree-area">
+        <div class="tree-halo"></div>
+        <svg viewBox="0 0 220 240" width="220" height="240" style="position:relative;z-index:2;">
+          <rect x="96" y="198" width="28" height="30" rx="4" fill="#5c3a21"/>
+          <polygon points="110,24 66,92 154,92" fill="#124e40" stroke="#1e7d67" stroke-width="2"/>
+          <polygon points="110,66 48,144 172,144" fill="#0d3d33" stroke="#186654" stroke-width="2"/>
+          <polygon points="110,114 30,202 190,202" fill="#0a3028" stroke="#145446" stroke-width="2"/>
+          <path d="M74 90 Q110 110 146 90" fill="none" stroke="#f6c453" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M54 142 Q110 168 166 142" fill="none" stroke="#f6c453" stroke-width="2" stroke-dasharray="4 4"/>
+          <g id="tree-lights" opacity="0" style="transition:opacity 0.5s ease;">
+            <circle cx="84" cy="94" r="4.5" fill="#ef4444"/>
+            <circle cx="110" cy="100" r="4.5" fill="#38bdf8"/>
+            <circle cx="136" cy="94" r="4.5" fill="#f6c453"/>
+            <circle cx="68" cy="148" r="4.5" fill="#f6c453"/>
+            <circle cx="110" cy="158" r="5" fill="#ef4444"/>
+            <circle cx="152" cy="148" r="4.5" fill="#38bdf8"/>
+          </g>
+        </svg>
+
+        <div id="orn-star" class="tree-ornament" style="top:0;left:100px;"></div>
+        <div id="orn-ocean" class="tree-ornament" style="top:74px;left:64px;"></div>
+        <div id="orn-africa" class="tree-ornament" style="top:74px;left:134px;"></div>
+        <div id="orn-brick" class="tree-ornament" style="top:138px;left:100px;width:44px;height:58px;"></div>
+      </div>
+
+      <div class="chip-row" id="tree-chips">
+        <button class="chip" data-orn="star">顶星</button>
+        <button class="chip" data-orn="ocean">海洋之泪</button>
+        <button class="chip" data-orn="africa">非洲之心</button>
+        <button class="chip" data-orn="brick">曼德尔砖</button>
+        <button class="chip" data-orn="lights">圣诞彩灯</button>
+      </div>
+
+      <button id="next-2" class="btn btn-gold hidden" style="width:100%;">继续：接住掉落的大红 →</button>
+    </section>
+
+    <!-- STAGE 3: 接住掉落的大红 -->
+    <section class="stage" data-stage="3">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 03 / 08 · LOOT DROP</div>
+        <h2 class="stage-title">接住掉落的大红</h2>
+        <p class="stage-sub">手速拉满！接住 5 个海洋之泪、非洲之心或曼德尔砖</p>
+      </div>
+
+      <div id="loot-arena" class="loot-arena"></div>
+      <div id="loot-counter" class="loot-counter">已收入安全箱：0 / 5</div>
+
+      <button id="next-3" class="btn btn-gold hidden" style="width:100%;">前往威龙水晶球 →</button>
+    </section>
+
+    <!-- STAGE 4: 红皮威龙「凌霄戍卫」雪景水晶球 -->
+    <section class="stage" data-stage="4">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 04 / 08 · VYRON GLOBE</div>
+        <h2 class="stage-title">红皮威龙「凌霄戍卫」</h2>
+        <p class="stage-sub">轻点摇晃水晶球，听听威龙大王的圣诞祝福</p>
+      </div>
+
+      <div id="globe-wrap" class="globe-wrap">
+        <div class="globe-dome">
+          <canvas id="globe-snow-canvas"></canvas>
+          <!-- Detailed Red-Skin Vyron「凌霄戍卫」Anime/Chibi SVG matching reference -->
+          <svg viewBox="0 0 200 200" width="184" height="184" style="position:relative;z-index:2;margin-top:6px;">
+            <defs>
+              <linearGradient id="vv-visor" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+              <linearGradient id="vv-armor" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+            </defs>
+            <!-- Red-orange flowing energy cables -->
+            <path d="M62 114 C32 106 26 78 46 62" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+            <path d="M138 114 C168 106 174 78 154 62" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+            <path d="M66 122 C40 132 34 150 54 158" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M134 122 C160 132 166 150 146 158" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
+
+            <!-- Snowy ground inside globe -->
+            <ellipse cx="100" cy="172" rx="72" ry="18" fill="#e2e8f0" opacity="0.9"/>
+
+            <!-- Dark grey tactical suit base + silver-white chest module -->
+            <path d="M68 112 H132 L126 164 H74 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+            <rect x="78" y="114" width="44" height="34" rx="7" fill="url(#vv-armor)" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="100" cy="131" r="6" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+            <circle cx="100" cy="131" r="2.5" fill="#38bdf8"/>
+
+            <!-- Golden high-neck collar armor -->
+            <path d="M74 106 Q100 120 126 106 L122 116 Q100 128 78 116 Z" fill="#d97706" stroke="#fde68a" stroke-width="1.4"/>
+
+            <!-- Layered metallic feathered shoulder pauldrons with gold trim -->
+            <g>
+              <path d="M68 110 L42 102 L48 116 L66 120 Z" fill="#cbd5e1" stroke="#d97706" stroke-width="1.3"/>
+              <path d="M66 118 L40 116 L47 128 L66 128 Z" fill="#94a3b8" stroke="#f6c453" stroke-width="1.3"/>
+              <path d="M132 110 L158 102 L152 116 L134 120 Z" fill="#cbd5e1" stroke="#d97706" stroke-width="1.3"/>
+              <path d="M134 118 L160 116 L153 128 L134 128 Z" fill="#94a3b8" stroke="#f6c453" stroke-width="1.3"/>
+            </g>
+
+            <!-- White-grey tactical helmet -->
+            <circle cx="100" cy="76" r="32" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            <!-- Bold red V-shaped accent stripe on forehead -->
+            <path d="M76 52 L100 72 L124 52" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Twin flip-up orange-red goggles on brow -->
+            <rect x="74" y="42" width="22" height="14" rx="4" fill="#1e293b" stroke="#f97316" stroke-width="1.6"/>
+            <rect x="77" y="46" width="16" height="7" rx="2" fill="#fb923c"/>
+            <rect x="104" y="42" width="22" height="14" rx="4" fill="#1e293b" stroke="#f97316" stroke-width="1.6"/>
+            <rect x="107" y="46" width="16" height="7" rx="2" fill="#fb923c"/>
+            <!-- Reflective amber-gold full visor mask -->
+            <path d="M72 72 Q100 66 128 72 L123 96 Q100 108 77 96 Z" fill="url(#vv-visor)" stroke="#f6c453" stroke-width="1.5"/>
+            <path d="M80 76 L96 74 L86 92 Z" fill="#ffffff" opacity="0.48"/>
+            <!-- Side ear modules -->
+            <rect x="62" y="68" width="9" height="20" rx="3" fill="#475569" stroke="#ef4444" stroke-width="1.4"/>
+            <rect x="129" y="68" width="9" height="20" rx="3" fill="#475569" stroke="#ef4444" stroke-width="1.4"/>
+
+            <!-- Raised gloved hand (white/gold/dark-red) with blue electric arc sparks -->
+            <g transform="translate(114, 128)">
+              <rect x="0" y="6" width="22" height="20" rx="6" fill="#e2e8f0" stroke="#991b1b" stroke-width="1.6"/>
+              <rect x="3" y="4" width="5" height="9" rx="2" fill="#f6c453"/>
+              <rect x="9" y="2" width="5" height="11" rx="2" fill="#f6c453"/>
+              <rect x="15" y="4" width="5" height="9" rx="2" fill="#f6c453"/>
+              <!-- Blue electric arc sparks -->
+              <path d="M-8 0 L0 -6 L-3 -1 L6 -10" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+              <path d="M22 -2 L28 -8 L24 -1 L32 -4" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="globe-base">VYRON · 凌霄戍卫</div>
+      </div>
+
+      <div id="vyron-voice" class="voice-bubble">轻点水晶球，听威龙开麦 🎙️</div>
+      <button id="next-4" class="btn btn-gold" style="width:100%;">继续：干员封面翻牌 →</button>
+    </section>
+
+    <!-- STAGE 5: 5 张三角洲干员封面 3D 翻牌 -->
+    <section class="stage" data-stage="5">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 05 / 08 · OPERATOR CARDS</div>
+        <h2 class="stage-title">三角洲干员 3D 翻牌</h2>
+        <p class="stage-sub">翻开全部 5 张干员封面，解锁兄弟圣诞祝福</p>
+      </div>
+
+      <div id="cards-grid" class="cards-grid"></div>
+      <div id="flip-progress" class="stage-sub" style="color:var(--gold-light);font-weight:700;">已翻开：0 / 5</div>
+
+      <button id="next-5" class="btn btn-gold hidden" style="width:100%;">查看战术拍立得 →</button>
+    </section>
+
+    <!-- STAGE 6: 战术拍立得纪念册 -->
+    <section class="stage" data-stage="6">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 06 / 08 · MEMORIES</div>
+        <h2 class="stage-title">战术拍立得纪念册</h2>
+        <p class="stage-sub">轻点相片卡片，翻看背面的沙雕兄弟吐槽</p>
+      </div>
+
+      <div class="polaroid-list">
+        <div class="polaroid open" onclick="this.classList.toggle('open')">
+          <div class="polaroid-row">
+            <div class="polaroid-thumb">
+              <svg viewBox="0 0 64 48" width="58" height="44">
+                <rect width="64" height="48" fill="#0d2238"/>
+                <rect x="6" y="22" width="52" height="20" fill="#1e3a5f"/>
+                <rect x="14" y="26" width="10" height="10" fill="#f6c453" opacity="0.8"/>
+                <rect x="30" y="26" width="10" height="10" fill="#f6c453" opacity="0.5"/>
+                <circle cx="48" cy="14" r="6" fill="#ef4444" opacity="0.6"/>
+              </svg>
+            </div>
+            <div class="polaroid-meta">
+              <div class="polaroid-head"><span>零号大坝</span><span class="polaroid-tag">MAP 01</span></div>
+              <p class="polaroid-note">“这把我就起个小手枪摸两下”——结果十分钟后俩人扛着满改枪喊着兄弟别丢下我。</p>
+            </div>
+          </div>
+        </div>
+        <div class="polaroid" onclick="this.classList.toggle('open')">
+          <div class="polaroid-row">
+            <div class="polaroid-thumb">
+              <svg viewBox="0 0 64 48" width="58" height="44">
+                <rect width="64" height="48" fill="#091729"/>
+                <polygon points="32,6 40,28 32,32 24,28" fill="#cbd5e1"/>
+                <path d="M26 28 L20 40 L32 34 L44 40 L38 28 Z" fill="#ef4444"/>
+              </svg>
+            </div>
+            <div class="polaroid-meta">
+              <div class="polaroid-head"><span>航天基地</span><span class="polaroid-tag">MAP 02</span></div>
+              <p class="polaroid-note">别人进去是战术大师，咱俩进去是“老板这保险箱里除了绷带还有空气吗”。</p>
+            </div>
+          </div>
+        </div>
+        <div class="polaroid" onclick="this.classList.toggle('open')">
+          <div class="polaroid-row">
+            <div class="polaroid-thumb">
+              <svg viewBox="0 0 64 48" width="58" height="44">
+                <rect width="64" height="48" fill="#091f1d"/>
+                <polygon points="20,44 44,44 52,4 12,4" fill="rgba(52,211,153,0.45)"/>
+                <circle cx="32" cy="40" r="5" fill="#34d399"/>
+              </svg>
+            </div>
+            <div class="polaroid-meta">
+              <div class="polaroid-head"><span>绝密撤离点</span><span class="polaroid-tag">EXTRACT</span></div>
+              <p class="polaroid-note">倒计时 3、2、1 的那一刻，永远比抢到满减券还让人肾上腺素飙升！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="next-6" class="btn btn-gold" style="width:100%;">去刮黑金刮刮乐 →</button>
+    </section>
+
+    <!-- STAGE 7: 黑金刮刮乐 -->
+    <section class="stage" data-stage="7">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 07 / 08 · BLACK-GOLD VOUCHER</div>
+        <h2 class="stage-title">黑金刮刮乐 · 圣诞军需券</h2>
+        <p class="stage-sub">手指滑动刮开涂层，解锁兄弟专属特权</p>
+      </div>
+
+      <div class="scratch-wrap">
+        <div class="scratch-prize">
+          <h3>专属圣诞军需券</h3>
+          <p>下次组队无条件让你舔大红<br>+ 撤离点贴身架枪保护<br><span style="color:#34d399;font-weight:800;">永久有效 · 拒绝耍赖</span></p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+
+      <div style="display:flex;gap:10px;width:100%;">
+        <button id="reveal-scratch-btn" class="btn btn-ghost" style="flex:1;">一键刮开</button>
+        <button id="next-7" class="btn btn-gold hidden" style="flex:1;">拆加密信件 →</button>
+      </div>
+    </section>
+
+    <!-- STAGE 8: 加密信件 & 撤离信号弹彩蛋 -->
+    <section class="stage" data-stage="8">
+      <div class="stage-title-wrap">
+        <div class="stage-kicker">STAGE 08 / 08 · EXTRACTION</div>
+        <h2 class="stage-title">致牢宇的加密信件</h2>
+        <p class="stage-sub">点开蜡封拆信，发射信号弹圣诞撤离</p>
+      </div>
+
+      <div id="envelope-box" class="envelope-box">
+        <div class="wax-seal">💌</div>
+        <div style="font-weight:800;color:var(--gold-light);margin-bottom:4px;">机密档案 · 仅限牢宇启封</div>
+        <div style="font-size:12px;color:var(--ink-soft);">点击红色火漆印章拆开信件</div>
+      </div>
+
+      <div id="letter-paper" class="letter-paper">
+        <h4>牢宇好兄弟：</h4>
+        <p>圣诞快乐！这一年谢谢你陪我在《三角洲行动》里各种摸金、架枪、挨老六阴、还有在麦里互相甩锅笑到肚子疼。</p>
+        <p style="margin-top:8px;">新的一年没什么大道理，就祝你：现实里顺风顺水、钱包越来越鼓、身体倍儿棒；游戏里海洋之泪、非洲之心、曼德尔砖拿到手软，少碰老六、零变盒，把把满载而归！</p>
+        <div class="letter-sign">—— 永远罩你的好兄弟<br>2026 圣诞快乐 🎄</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        <button id="flare-btn" class="btn btn-crimson hidden" style="width:100%;">发射撤离信号弹 🎆</button>
+        <button id="replay-btn" class="btn btn-ghost hidden" style="width:100%;">再玩一次</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="progress-dots" class="progress-dots"></div>
+
+  <script>
+    /* =========================================================================
+       1. EXACT REFERENCE INLINE SVG TEMPLATES
+       ========================================================================= */
+    const ITEM_SVGS = {
+      ocean: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ot-base" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0b2e36"/><stop offset="68%" stop-color="#071224"/><stop offset="100%" stop-color="#03050c"/>
+            </radialGradient>
+            <radialGradient id="ot-cyan" cx="30%" cy="28%" r="48%">
+              <stop offset="0%" stop-color="#1fd8f0" stop-opacity="0.95"/><stop offset="45%" stop-color="#0e849e" stop-opacity="0.55"/><stop offset="100%" stop-color="#0e849e" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ot-green" cx="52%" cy="58%" r="44%">
+              <stop offset="0%" stop-color="#17986a" stop-opacity="0.72"/><stop offset="100%" stop-color="#17986a" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ot-violet" cx="76%" cy="74%" r="42%">
+              <stop offset="0%" stop-color="#6b2d8b" stop-opacity="0.82"/><stop offset="100%" stop-color="#6b2d8b" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="ot-clip"><circle cx="50" cy="50" r="45"/></clipPath>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="url(#ot-base)" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.5"/>
+          <g clip-path="url(#ot-clip)">
+            <circle cx="50" cy="50" r="45" fill="url(#ot-green)"/>
+            <circle cx="50" cy="50" r="45" fill="url(#ot-violet)"/>
+            <circle cx="50" cy="50" r="45" fill="url(#ot-cyan)"/>
+            <g fill="#5ef2c2" opacity="0.85">
+              <circle cx="46" cy="52" r="1.2"/><circle cx="54" cy="48" r="1"/><circle cx="50" cy="60" r="1.3"/>
+              <circle cx="40" cy="64" r="0.9"/><circle cx="62" cy="56" r="1.1"/><circle cx="38" cy="46" r="0.8"/>
+              <circle cx="57" cy="66" r="1"/><circle cx="44" cy="38" r="1"/><circle cx="66" cy="42" r="0.8"/>
+              <circle cx="34" cy="56" r="1.1"/><circle cx="52" cy="72" r="0.9"/><circle cx="60" cy="34" r="0.9"/>
+            </g>
+            <path d="M22 38 C24 22 40 12 58 14 C46 20 33 29 28 42 Z" fill="#ffffff" opacity="0.62"/>
+            <ellipse cx="32" cy="24" rx="11" ry="4.5" transform="rotate(-32 32 24)" fill="#ffffff" opacity="0.85"/>
+            <path d="M26 78 C42 90 66 90 80 76" fill="none" stroke="#9be7ff" stroke-width="2" stroke-opacity="0.35" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `,
+      africa: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="af-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.38"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="url(#af-glow)"/>
+          <polygon points="52,12 72,18 85,34 86,54 74,72 48,84 18,88 15,58 22,34 36,19" fill="#d8dee8" stroke="#ffffff" stroke-width="1.2"/>
+          <polygon points="52,12 36,19 52,32" fill="#ffffff"/>
+          <polygon points="52,12 72,18 52,32" fill="#9ea7b4"/>
+          <polygon points="72,18 85,34 64,36" fill="#ffffff"/>
+          <polygon points="52,32 72,18 64,36" fill="#525a66"/>
+          <polygon points="36,19 22,34 42,36" fill="#7f8896"/>
+          <polygon points="52,32 36,19 42,36" fill="#d8dee8"/>
+          <polygon points="42,36 52,32 64,36 54,52" fill="#ffffff"/>
+          <polygon points="22,34 15,58 34,50" fill="#3e4450"/>
+          <polygon points="42,36 22,34 34,50" fill="#b8c0cc"/>
+          <polygon points="42,36 34,50 54,52" fill="#6f7887"/>
+          <polygon points="64,36 85,34 74,52" fill="#464d59"/>
+          <polygon points="64,36 74,52 54,52" fill="#d8dee8"/>
+          <polygon points="85,34 86,54 74,52" fill="#ffffff"/>
+          <polygon points="15,58 18,88 34,68" fill="#c6cedb"/>
+          <polygon points="15,58 34,50 34,68" fill="#7f8896"/>
+          <polygon points="34,50 54,52 46,72" fill="#eef2f6"/>
+          <polygon points="34,50 46,72 34,68" fill="#3e4450"/>
+          <polygon points="54,52 74,52 64,68" fill="#5e6775"/>
+          <polygon points="54,52 64,68 46,72" fill="#ffffff"/>
+          <polygon points="74,52 86,54 74,72" fill="#9ea7b4"/>
+          <polygon points="74,52 74,72 64,68" fill="#3e4450"/>
+          <polygon points="46,72 64,68 48,84" fill="#d8dee8"/>
+          <polygon points="34,68 46,72 18,88" fill="#7f8896"/>
+          <polygon points="46,72 48,84 18,88" fill="#ffffff"/>
+          <polygon points="64,68 74,72 48,84" fill="#525a66"/>
+        </svg>
+      `,
+      brick: `
+        <svg viewBox="0 0 80 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mb-gold-l" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e3c978"/><stop offset="55%" stop-color="#b59445"/><stop offset="100%" stop-color="#6e5723"/>
+            </linearGradient>
+            <linearGradient id="mb-gold-r" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#d4b663"/><stop offset="55%" stop-color="#9e7f34"/><stop offset="100%" stop-color="#5c471b"/>
+            </linearGradient>
+            <linearGradient id="mb-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2a2d34"/><stop offset="100%" stop-color="#111317"/>
+            </linearGradient>
+          </defs>
+          <polygon points="24,8 56,8 66,26 56,96 40,104 24,96 14,26" fill="url(#mb-dark)" stroke="#8c7336" stroke-width="1.5"/>
+          <polygon points="14,26 24,28 34,42 36,92 24,96 18,62" fill="url(#mb-gold-l)"/>
+          <polygon points="66,26 56,28 46,42 44,92 56,96 62,62" fill="url(#mb-gold-r)"/>
+          <polygon points="26,18 54,18 46,42 40,94 34,42" fill="#181b20"/>
+          <polygon points="40,21 46,28 40,35 34,28" fill="#8b929e" opacity="0.68"/>
+          <polygon points="40,24 43,28 40,32 37,28" fill="#181b20"/>
+          <path d="M21,29 L38,44 L38,94" fill="none" stroke="#fff3b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M59,29 L42,44 L42,94" fill="none" stroke="#fff3b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="25" y1="11" x2="55" y2="11" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `,
+      star: `
+        <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" fill="#f6c453" stroke="#fff7d6" stroke-width="2"/>
+        </svg>
+      `
+    };
+
+    /* =========================================================================
+       2. WEB AUDIO CHRISTMAS MUSIC-BOX SYNTHESIZER + SFX
+       ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+    let musicStarted = false;
+    let melodyTimer = null;
+    let melodyIdx = 0;
+
+    // Warm combined loop: "Jingle Bells" + "We Wish You a Merry Christmas"
+    const christmasMelody = [
+      // Jingle Bells chorus
+      [659.25, 240], [659.25, 240], [659.25, 480],
+      [659.25, 240], [659.25, 240], [659.25, 480],
+      [659.25, 240], [783.99, 240], [523.25, 340], [587.33, 140], [659.25, 620],
+      [698.46, 240], [698.46, 240], [698.46, 320], [698.46, 160],
+      [698.46, 240], [659.25, 240], [659.25, 240], [659.25, 130], [659.25, 130],
+      [659.25, 240], [587.33, 240], [587.33, 240], [659.25, 240], [587.33, 460], [783.99, 520],
+      // We Wish You a Merry Christmas
+      [392.00, 320], [523.25, 320], [523.25, 190], [587.33, 190], [523.25, 190], [493.88, 190],
+      [440.00, 320], [440.00, 320], [440.00, 320],
+      [587.33, 320], [587.33, 190], [659.25, 190], [587.33, 190], [523.25, 190],
+      [493.88, 320], [392.00, 320], [392.00, 320],
+      [659.25, 320], [659.25, 190], [698.46, 190], [659.25, 190], [587.33, 190],
+      [523.25, 320], [440.00, 320], [392.00, 190], [392.00, 190],
+      [440.00, 320], [587.33, 320], [493.88, 320], [523.25, 760]
+    ];
+
+    const audioBtn = document.getElementById('audio-toggle');
+    const iconOn = document.getElementById('audio-icon-on');
+    const iconOff = document.getElementById('audio-icon-off');
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBell(freq, dur = 0.6, vol = 0.045) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const overGain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      overGain.gain.setValueAtTime(vol * 0.25, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + dur + 0.04);
+      overtone.stop(now + dur + 0.04);
+    }
+
+    function playTone(freq, dur = 0.14, type = 'sine', vol = 0.09) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playSuccessChord() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playBell(f, 0.45, 0.075), i * 80);
+      });
+    }
+
+    function playFlareBoom() {
+      playTone(120, 0.35, 'sawtooth', 0.08);
+      setTimeout(() => playTone(80, 0.5, 'sine', 0.12), 120);
+      playSuccessChord();
+    }
+
+    function stepMusic() {
+      if (!soundEnabled) return;
+      const [freq, dur] = christmasMelody[melodyIdx];
+      playBell(freq, (dur / 1000) * 1.9, 0.036);
+      melodyIdx = (melodyIdx + 1) % christmasMelody.length;
+      melodyTimer = setTimeout(stepMusic, dur);
+    }
+
+    function updateAudioUI() {
+      audioBtn.classList.toggle('muted', !soundEnabled);
+      audioBtn.classList.toggle('playing', soundEnabled && musicStarted);
+      iconOn.style.display = soundEnabled && musicStarted ? 'block' : 'none';
+      iconOff.style.display = soundEnabled && musicStarted ? 'none' : 'block';
+    }
+
+    function unlockMusicOnGesture() {
+      if (!musicStarted && soundEnabled) {
+        musicStarted = true;
+        ensureAudio();
+        stepMusic();
+        updateAudioUI();
+      }
+    }
+    document.addEventListener('pointerdown', unlockMusicOnGesture, { once: true });
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      clearTimeout(melodyTimer);
+      if (soundEnabled) {
+        musicStarted = true;
+        ensureAudio();
+        stepMusic();
+      }
+      updateAudioUI();
+    });
+
+    /* =========================================================================
+       3. STAGE NAVIGATION
+       ========================================================================= */
+    let currentStage = 1;
+    const totalStages = 8;
+    const dotsContainer = document.getElementById('progress-dots');
+    const stagePill = document.getElementById('stage-pill');
+
+    for (let i = 1; i <= totalStages; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 1 ? ' active' : '');
+      dotsContainer.appendChild(d);
+    }
+
+    function goStage(num) {
+      currentStage = num;
+      document.querySelectorAll('.stage').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.stage) === num);
+      });
+      dotsContainer.querySelectorAll('.dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx + 1 === num);
+      });
+      stagePill.textContent = `0${num} / 08`;
+      playTone(620, 0.1, 'sine', 0.06);
+      if (num === 3) startLootGame();
+      else clearInterval(lootTimer);
+      if (num === 7) setTimeout(() => initScratchCard(false), 120);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2900);
+    }
+
+    /* =========================================================================
+       4. STAGE 1: SAFE BREACH
+       ========================================================================= */
+    let safeDigits = 0;
+    let needlePos = 10;
+    let needleDir = 1;
+    let zoneStart = 36;
+    let zoneWidth = 26;
+    let safeRunning = true;
+    const needleEl = document.getElementById('needle');
+    const zoneEl = document.getElementById('sweet-spot');
+    const safeBox = document.getElementById('safe-box');
+    const safeLed = document.getElementById('safe-led');
+    const safeStatus = document.getElementById('safe-status');
+    const digitSlots = document.querySelectorAll('#digit-slots .digit-slot');
+    const lockBtn = document.getElementById('lock-digit-btn');
+    const next1Btn = document.getElementById('next-1');
+
+    function animateNeedle() {
+      if (safeRunning && currentStage === 1) {
+        const speed = 1.1 + safeDigits * 0.2;
+        needlePos += needleDir * speed;
+        if (needlePos >= 96) needleDir = -1;
+        if (needlePos <= 4) needleDir = 1;
+        needleEl.style.left = needlePos + '%';
+      }
+      requestAnimationFrame(animateNeedle);
+    }
+    requestAnimationFrame(animateNeedle);
+
+    function tryLockSafe() {
+      if (!safeRunning) return;
+      if (needlePos >= zoneStart - 2.5 && needlePos <= zoneStart + zoneWidth + 2.5) {
+        playTone(860 + safeDigits * 85, 0.1, 'triangle', 0.11);
+        setTimeout(() => playTone(1240, 0.12, 'sine', 0.08), 40);
+        const slot = digitSlots[safeDigits];
+        slot.textContent = Math.floor(Math.random() * 9) + 1;
+        slot.classList.remove('active-slot');
+        slot.classList.add('filled');
+        safeDigits++;
+
+        if (safeDigits >= 5) {
+          safeRunning = false;
+          safeBox.classList.add('unlocked');
+          safeLed.setAttribute('fill', '#34d399');
+          safeStatus.textContent = '破译成功！大保险已开启！';
+          lockBtn.classList.add('hidden');
+          next1Btn.classList.remove('hidden');
+          playSuccessChord();
+          burstFireworks(window.innerWidth / 2, window.innerHeight * 0.42, 34);
+        } else {
+          digitSlots[safeDigits].classList.add('active-slot');
+          zoneWidth = Math.max(18, 26 - safeDigits * 1.4);
+          zoneStart = 12 + Math.random() * (76 - zoneWidth);
+          zoneEl.style.left = zoneStart + '%';
+          zoneEl.style.width = zoneWidth + '%';
+          safeStatus.textContent = `锁定成功！待破译第 ${safeDigits + 1} / 5 位`;
+        }
+      } else {
+        playTone(170, 0.18, 'sawtooth', 0.08);
+        safeBox.classList.remove('shake');
+        void safeBox.offsetWidth;
+        safeBox.classList.add('shake');
+        safeStatus.textContent = '校准偏差！再盯准绿/金区点一次！';
+      }
+    }
+
+    lockBtn.addEventListener('click', tryLockSafe);
+    document.getElementById('tuner-track').addEventListener('pointerdown', tryLockSafe);
+    next1Btn.addEventListener('click', () => goStage(2));
+
+    /* =========================================================================
+       5. STAGE 2: TACTICAL CHRISTMAS TREE
+       ========================================================================= */
+    document.getElementById('orn-star').innerHTML = ITEM_SVGS.star;
+    document.getElementById('orn-ocean').innerHTML = ITEM_SVGS.ocean;
+    document.getElementById('orn-africa').innerHTML = ITEM_SVGS.africa;
+    document.getElementById('orn-brick').innerHTML = ITEM_SVGS.brick;
+
+    let hungCount = 0;
+    document.querySelectorAll('#tree-chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('done')) return;
+        const type = chip.dataset.orn;
+        chip.classList.add('done');
+        playBell(587.33 + hungCount * 75, 0.45, 0.075);
+        if (type === 'lights') {
+          document.getElementById('tree-lights').setAttribute('opacity', '1');
+        } else {
+          document.getElementById('orn-' + type).classList.add('hung');
+        }
+        hungCount++;
+        if (hungCount >= 5) {
+          document.getElementById('tree-area').classList.add('lit');
+          document.getElementById('next-2').classList.remove('hidden');
+          playSuccessChord();
+          showToast('🎄 圣诞树满配点亮！欧皇光环已激活');
+        }
+      });
+    });
+    document.getElementById('next-2').addEventListener('click', () => goStage(3));
+
+    /* =========================================================================
+       6. STAGE 3: FALLING LOOT MINI-GAME
+       ========================================================================= */
+    let lootCaught = 0;
+    let lootTimer = null;
+    const lootArena = document.getElementById('loot-arena');
+    const lootCounter = document.getElementById('loot-counter');
+    const lootTypes = [
+      { key: 'ocean', text: '+300W 海洋之泪!' },
+      { key: 'africa', text: '+600W 非洲之心!' },
+      { key: 'brick', text: '+1 大红 曼德尔砖!' }
+    ];
+
+    function startLootGame() {
+      lootCaught = 0;
+      lootArena.innerHTML = '';
+      lootCounter.textContent = '已收入安全箱：0 / 5';
+      document.getElementById('next-3').classList.add('hidden');
+      clearInterval(lootTimer);
+      lootTimer = setInterval(spawnLoot, 780);
+      spawnLoot();
+    }
+
+    function spawnLoot() {
+      if (currentStage !== 3 || lootCaught >= 5) {
+        clearInterval(lootTimer);
+        return;
+      }
+      const item = lootTypes[Math.floor(Math.random() * lootTypes.length)];
+      const el = document.createElement('div');
+      el.className = 'falling-item';
+      el.innerHTML = ITEM_SVGS[item.key];
+      const maxX = Math.max(20, lootArena.clientWidth - 64);
+      el.style.left = Math.floor(Math.random() * maxX) + 'px';
+      el.style.top = '-60px';
+      lootArena.appendChild(el);
+
+      const dur = 2600 + Math.random() * 1100;
+      const start = performance.now();
+      function fall(now) {
+        if (!el.parentNode) return;
+        const p = (now - start) / dur;
+        if (p >= 1) { el.remove(); return; }
+        el.style.top = (-60 + p * (lootArena.clientHeight + 80)) + 'px';
+        requestAnimationFrame(fall);
+      }
+      requestAnimationFrame(fall);
+
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (lootCaught >= 5) return;
+        const rect = el.getBoundingClientRect();
+        const aRect = lootArena.getBoundingClientRect();
+        burstFireworks(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+
+        const pop = document.createElement('div');
+        pop.className = 'score-pop';
+        pop.textContent = item.text;
+        pop.style.left = (rect.left - aRect.left + rect.width / 2) + 'px';
+        pop.style.top = (rect.top - aRect.top) + 'px';
+        lootArena.appendChild(pop);
+        setTimeout(() => pop.remove(), 900);
+
+        el.remove();
+        lootCaught++;
+        lootCounter.textContent = `已收入安全箱：${lootCaught} / 5`;
+        playBell(698.46 + lootCaught * 60, 0.35, 0.08);
+        if (lootCaught >= 5) {
+          clearInterval(lootTimer);
+          document.getElementById('next-3').classList.remove('hidden');
+          playSuccessChord();
+          showToast('🔥 全装出红！这把肥得流油！');
+        }
+      });
+    }
+    document.getElementById('next-3').addEventListener('click', () => goStage(4));
+
+    /* =========================================================================
+       7. STAGE 4: VYRON SNOW GLOBE
+       ========================================================================= */
+    const vyronLines = [
+      '「凌霄戍卫降临！祝牢宇圣诞把把出大红！」',
+      '「喷气推进带飞全场，绝不让你变盒子！」',
+      '「这把撤离稳了，圣诞快乐好兄弟！」'
+    ];
+    let vyronIdx = 0;
+    const globeWrap = document.getElementById('globe-wrap');
+    const globeVoice = document.getElementById('vyron-voice');
+    const gsCanvas = document.getElementById('globe-snow-canvas');
+    const gsCtx = gsCanvas.getContext('2d');
+    let gsFlakes = [];
+
+    gsCanvas.width = 204;
+    gsCanvas.height = 204;
+    gsFlakes = Array.from({ length: 42 }, () => ({
+      x: Math.random() * 204, y: Math.random() * 204,
+      r: 1.2 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: 0.4 + Math.random() * 0.9
+    }));
+
+    function drawGlobeSnow() {
+      gsCtx.clearRect(0, 0, 204, 204);
+      gsCtx.fillStyle = 'rgba(255,255,255,0.88)';
+      gsFlakes.forEach(f => {
+        f.x += f.vx; f.y += f.vy;
+        if (f.y > 204) { f.y = -4; f.x = Math.random() * 204; }
+        if (f.x < 0) f.x = 204;
+        if (f.x > 204) f.x = 0;
+        gsCtx.beginPath(); gsCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); gsCtx.fill();
+      });
+      requestAnimationFrame(drawGlobeSnow);
+    }
+    drawGlobeSnow();
+
+    globeWrap.addEventListener('click', () => {
+      globeWrap.classList.remove('shake');
+      void globeWrap.offsetWidth;
+      globeWrap.classList.add('shake');
+      gsFlakes.forEach(f => { f.vx = (Math.random() - 0.5) * 5; f.vy = -1.5 + Math.random() * 3.5; });
+      setTimeout(() => {
+        gsFlakes.forEach(f => { f.vx = (Math.random() - 0.5) * 0.5; f.vy = 0.4 + Math.random() * 0.9; });
+      }, 900);
+      globeVoice.textContent = vyronLines[vyronIdx % vyronLines.length];
+      vyronIdx++;
+      playBell(587.33 + vyronIdx * 45, 0.35, 0.075);
+    });
+    document.getElementById('next-4').addEventListener('click', () => goStage(5));
+
+    /* =========================================================================
+       8. STAGE 5: 5 DELTA FORCE OPERATOR 3D FLIP CARDS
+       ========================================================================= */
+    const operators = [
+      { name: '威龙', role: '突击 · 凌霄戍卫', char: '祝', color: '#ef4444' },
+      { name: '红狼', role: '突击 · 破阵先锋', char: '你', color: '#f97316' },
+      { name: '骇爪', role: '侦察 · 闪光奇袭', char: '把', color: '#38bdf8' },
+      { name: '蜂医', role: '支援 · 战场奶爸', char: '把', color: '#34d399' },
+      { name: '牧羊人', role: '工程 · 声波压制', char: '红', color: '#f6c453' }
+    ];
+    let flippedCount = 0;
+    const cardsGrid = document.getElementById('cards-grid');
+
+    function buildOperatorCards() {
+      cardsGrid.innerHTML = '';
+      flippedCount = 0;
+      document.getElementById('flip-progress').textContent = '已翻开：0 / 5';
+      document.getElementById('next-5').classList.add('hidden');
+
+      operators.forEach((op, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front">
+              <svg width="42" height="42" viewBox="0 0 42 42">
+                <circle cx="21" cy="21" r="18" fill="${op.color}22" stroke="${op.color}" stroke-width="1.8"/>
+                <polygon points="21,9 31,21 21,33 11,21" fill="${op.color}"/>
+              </svg>
+              <div class="op-name">${op.name}</div>
+              <div class="op-role">${op.role}</div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-char">${op.char}</div>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (card.classList.contains('flipped')) return;
+          card.classList.add('flipped');
+          flippedCount++;
+          document.getElementById('flip-progress').textContent = `已翻开：${flippedCount} / 5`;
+          playBell([523.25, 587.33, 659.25, 783.99, 880][idx], 0.42, 0.08);
+          if (flippedCount >= 5) {
+            document.getElementById('next-5').classList.remove('hidden');
+            playSuccessChord();
+          }
+        });
+        cardsGrid.appendChild(card);
+      });
+    }
+    buildOperatorCards();
+    document.getElementById('next-5').addEventListener('click', () => goStage(6));
+    document.getElementById('next-6').addEventListener('click', () => goStage(7));
+
+    /* =========================================================================
+       9. STAGE 7: BLACK-GOLD SCRATCH CARD
+       ========================================================================= */
+    const sCanvas = document.getElementById('scratch-canvas');
+    const sCtx = sCanvas.getContext('2d');
+    let scratching = false, scratchDone = false, scratchInitialized = false;
+
+    function initScratchCard(force = false) {
+      if (scratchInitialized && !force) return;
+      const rect = sCanvas.parentElement.getBoundingClientRect();
+      sCanvas.width = rect.width || 320;
+      sCanvas.height = rect.height || 170;
+      sCanvas.style.opacity = '1';
+      sCanvas.style.pointerEvents = 'auto';
+      scratchDone = false;
+      scratchInitialized = true;
+
+      const grad = sCtx.createLinearGradient(0, 0, sCanvas.width, sCanvas.height);
+      grad.addColorStop(0, '#c9ab5d');
+      grad.addColorStop(0.5, '#f6c453');
+      grad.addColorStop(1, '#7a642c');
+      sCtx.globalCompositeOperation = 'source-over';
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+
+      sCtx.fillStyle = '#1b1305';
+      sCtx.font = 'bold 17px sans-serif';
+      sCtx.textAlign = 'center';
+      sCtx.textBaseline = 'middle';
+      sCtx.fillText('滑动刮开黑金军需券', sCanvas.width / 2, sCanvas.height / 2);
+    }
+
+    function scratchAt(clientX, clientY) {
+      if (scratchDone) return;
+      const rect = sCanvas.getBoundingClientRect();
+      sCtx.globalCompositeOperation = 'destination-out';
+      sCtx.beginPath();
+      sCtx.arc(clientX - rect.left, clientY - rect.top, 24, 0, Math.PI * 2);
+      sCtx.fill();
+      try {
+        const data = sCtx.getImageData(0, 0, sCanvas.width, sCanvas.height).data;
+        let cleared = 0;
+        for (let i = 3; i < data.length; i += 16) if (data[i] < 128) cleared++;
+        if (cleared / (data.length / 16) > 0.42) revealScratch();
+      } catch (e) {}
+    }
+
+    function revealScratch() {
+      if (scratchDone) return;
+      scratchDone = true;
+      sCanvas.style.opacity = '0';
+      sCanvas.style.pointerEvents = 'none';
+      document.getElementById('next-7').classList.remove('hidden');
+      playSuccessChord();
+      showToast('🎁 圣诞军需券已激活，截屏找好兄弟兑现！');
+    }
+
+    sCanvas.addEventListener('pointerdown', (e) => { scratching = true; scratchAt(e.clientX, e.clientY); });
+    sCanvas.addEventListener('pointermove', (e) => { if (scratching) scratchAt(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { scratching = false; });
+    document.getElementById('reveal-scratch-btn').addEventListener('click', revealScratch);
+    document.getElementById('next-7').addEventListener('click', () => goStage(8));
+
+    /* =========================================================================
+       10. STAGE 8: WAX-SEAL LETTER & EXTRACTION FLARE FINALE
+       ========================================================================= */
+    const envBox = document.getElementById('envelope-box');
+    const letterPaper = document.getElementById('letter-paper');
+    const flareBtn = document.getElementById('flare-btn');
+    const replayBtn = document.getElementById('replay-btn');
+
+    envBox.addEventListener('click', () => {
+      envBox.style.display = 'none';
+      letterPaper.classList.add('open');
+      flareBtn.classList.remove('hidden');
+      replayBtn.classList.remove('hidden');
+      playSuccessChord();
+    });
+
+    flareBtn.addEventListener('click', () => {
+      playFlareBoom();
+      showToast('撤离成功！圣诞快乐牢宇！');
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          burstFireworks(
+            window.innerWidth * (0.18 + Math.random() * 0.64),
+            window.innerHeight * (0.2 + Math.random() * 0.32),
+            38
+          );
+        }, i * 240);
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      // Reset Stage 1
+      safeDigits = 0; safeRunning = true;
+      safeBox.classList.remove('unlocked');
+      safeLed.setAttribute('fill', '#ef4444');
+      digitSlots.forEach((s, i) => { s.textContent = '?'; s.className = 'digit-slot' + (i === 0 ? ' active-slot' : ''); });
+      zoneStart = 36; zoneWidth = 26;
+      zoneEl.style.left = '36%'; zoneEl.style.width = '26%';
+      safeStatus.textContent = '待锁定第 1 / 5 位密码';
+      lockBtn.classList.remove('hidden');
+      next1Btn.classList.add('hidden');
+      // Reset Stage 2
+      hungCount = 0;
+      document.getElementById('tree-area').classList.remove('lit');
+      document.getElementById('tree-lights').setAttribute('opacity', '0');
+      document.querySelectorAll('.tree-ornament').forEach(o => o.classList.remove('hung'));
+      document.querySelectorAll('#tree-chips .chip').forEach(c => c.classList.remove('done'));
+      document.getElementById('next-2').classList.add('hidden');
+      // Reset Stage 5
+      buildOperatorCards();
+      // Reset Stage 7
+      scratchInitialized = false;
+      document.getElementById('next-7').classList.add('hidden');
+      // Reset Stage 8
+      envBox.style.display = 'block';
+      letterPaper.classList.remove('open');
+      flareBtn.classList.add('hidden');
+      replayBtn.classList.add('hidden');
+      goStage(1);
+    });
+
+    /* =========================================================================
+       11. BACKGROUND SNOW, BOKEH & FIREWORKS CANVAS
+       ========================================================================= */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let bgFlakes = [], bokehs = [], particles = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = fxCanvas.width = window.innerWidth;
+      bgCanvas.height = fxCanvas.height = window.innerHeight;
+      bgFlakes = Array.from({ length: 58 }, () => ({
+        x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+        r: 1.1 + Math.random() * 2.4, vy: 0.35 + Math.random() * 0.78,
+        vx: (Math.random() - 0.5) * 0.35, a: 0.3 + Math.random() * 0.5
+      }));
+      bokehs = Array.from({ length: 9 }, (_, i) => ({
+        x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+        r: 28 + Math.random() * 44, vy: 0.08 + Math.random() * 0.14,
+        c: i % 2 === 0 ? '246, 196, 83' : '239, 68, 68'
+      }));
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    function burstFireworks(x, y, count = 20) {
+      const colors = ['#f6c453', '#ef4444', '#34d399', '#38bdf8', '#fde6a1'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.6 + Math.random() * 4.8;
+        particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+          r: 2 + Math.random() * 2.6, color: colors[i % colors.length], life: 1
+        });
+      }
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.id === 'scratch-canvas') return;
+      burstFireworks(e.clientX, e.clientY, 8);
+    });
+
+    function loop() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      bokehs.forEach(b => {
+        b.y -= b.vy;
+        if (b.y < -b.r * 2) b.y = bgCanvas.height + b.r;
+        const g = bgCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(${b.c}, 0.09)`);
+        g.addColorStop(1, `rgba(${b.c}, 0)`);
+        bgCtx.fillStyle = g;
+        bgCtx.beginPath(); bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); bgCtx.fill();
+      });
+      bgFlakes.forEach(f => {
+        f.x += f.vx; f.y += f.vy;
+        if (f.y > bgCanvas.height) { f.y = -5; f.x = Math.random() * bgCanvas.width; }
+        if (f.x < 0) f.x = bgCanvas.width;
+        if (f.x > bgCanvas.width) f.x = 0;
+        bgCtx.fillStyle = `rgba(248, 250, 252, ${f.a})`;
+        bgCtx.beginPath(); bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); bgCtx.fill();
+      });
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.022;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        fxCtx.globalAlpha = p.life;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    window.onload = () => loop();
+  </script>
+</body>
+</html>
